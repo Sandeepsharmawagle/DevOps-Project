@@ -37,6 +37,7 @@ Project-1/
 │   │   ├── aws.js              # S3 & SQS clients (AWS & LocalStack compatible)
 │   │   ├── auth.js             # Password hashing (scrypt) & HMAC session tokens
 │   │   ├── app.js              # Express routes (/health, /api/auth/*, /api/uploads/*)
+│   │   ├── processor.js        # SQS job processor (SHA-256 checksum & text preview)
 │   │   ├── server.js           # HTTP server entrypoint
 │   │   └── worker.js           # SQS consumer worker for async file processing
 │   ├── test/                   # Automated unit & API tests
@@ -46,7 +47,8 @@ Project-1/
 ├── terraform/                  # Complete AWS Infrastructure as Code (VPC, SG, IAM, RDS, S3, SQS, ALB, ECS)
 ├── docs/
 │   ├── IMPLEMENTATION_PLAN.md  # Phased implementation roadmap
-│   └── AWS_SETUP_GUIDE.md      # Step-by-step AWS Console & Terraform setup guide
+│   ├── AWS_SETUP_GUIDE.md      # Step-by-step AWS Console & Terraform setup guide (English)
+│   └── AWS_HINGLISH_GUIDE.md   # Step-by-step AWS setup & service explanation (Hinglish)
 └── docker-compose.yml          # Full local 3-tier simulation (Nginx ALB + App + Worker + Postgres + LocalStack)
 ```
 
