@@ -31,7 +31,7 @@ export default function UploadCard({ onUploaded }) {
       setDescription('');
       setFile(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
-      setStatusMsg({ type: 'success', text: 'Uploaded to S3 & queued in SQS.' });
+      setStatusMsg({ type: 'success', text: 'File uploaded successfully.' });
       await onUploaded();
     } catch (err) {
       setStatusMsg({ type: 'error', text: err.message });
@@ -51,8 +51,8 @@ export default function UploadCard({ onUploaded }) {
     <div className="card">
       <div className="section-head">
         <div>
-          <h2>Upload to S3</h2>
-          <p className="muted">Pushes binary to S3 and triggers SQS worker</p>
+          <h2>Upload File</h2>
+          <p className="muted">Add images, documents, or text files to your vault</p>
         </div>
       </div>
 
@@ -115,7 +115,7 @@ export default function UploadCard({ onUploaded }) {
         )}
 
         <button className="btn btn-primary" type="submit" disabled={uploading}>
-          {uploading ? 'Uploading...' : 'Upload to S3'}
+          {uploading ? 'Uploading...' : 'Upload File'}
         </button>
       </form>
     </div>

@@ -1,11 +1,30 @@
 import { useState } from 'react';
 import { apiRequest } from '../api';
 
+function EyeIcon({ open }) {
+  if (open) {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+        <line x1="1" y1="1" x2="23" y2="23" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
 export default function AuthView({ onAuthenticated }) {
   const [mode, setMode] = useState('signup');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -59,12 +78,12 @@ export default function AuthView({ onAuthenticated }) {
         <form className="stack" onSubmit={handleSubmit}>
           <div>
             <h2 style={{ margin: '0 0 4px', fontSize: '1.15rem' }}>
-              {mode === 'signup' ? 'Get started' : 'Welcome back'}
+              {mode === 'signup' ? 'Create your account' : 'Welcome back'}
             </h2>
             <p className="muted">
               {mode === 'signup'
-                ? 'Your account is persisted in private Amazon RDS.'
-                : 'Sign in to view and upload files to S3.'}
+                ? 'Save and preview your files anytime from one place.'
+                : 'Sign in to access your uploaded files.'}
             </p>
           </div>
 
@@ -99,16 +118,30 @@ export default function AuthView({ onAuthenticated }) {
 
           <div className="field">
             <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              className="input"
-              type="password"
-              placeholder="Minimum 8 characters"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={mode === 'signup' ? 8 : 1}
-            />
+            <div className="input-wrap">
+              <input
+                id="password"
+                className="input input-with-icon"
+                type={showPassword ? 'text' : 'password'}
+                placeholder={mode === 'signup' ? 'Minimum 8 characters' : 'Enter your password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={mode === 'signup' ? 8 : 1}
+              />
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                title={showPassword ? 'Hide password' : 'Show password'}
+              >
+                <EyeIcon open={showPassword} />
+              </button>
+            </div>
+            {mode === 'signup' && (
+              <span className="field-hint">Use at least 8 characters.</span>
+            )}
           </div>
 
           {error && <div className="alert alert-error">{error}</div>}
@@ -121,13 +154,6 @@ export default function AuthView({ onAuthenticated }) {
                 : 'Sign In'}
           </button>
         </form>
-      </div>
-
-      <div className="flow-strip" aria-label="Application pipeline">
-        <span className="flow-chip">1. Signup (RDS)</span>
-        <span className="flow-chip">2. Account</span>
-        <span className="flow-chip">3. Upload (S3 + SQS)</span>
-        <span className="flow-chip">4. Render Back</span>
       </div>
     </section>
   );
