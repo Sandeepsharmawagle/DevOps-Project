@@ -1,0 +1,20 @@
+# DevOps-Project (AWS 3-Tier Architecture with Terraform, ECS, ALB, RDS, S3 & SQS)
+
+> Complete open-source reference repository for building and deploying a production-style 3-tier AWS cloud application using VPC networking, Public Application Load Balancer (ALB), ECS on Private EC2 instances, Custom Security Groups, least-privilege IAM roles, Amazon RDS PostgreSQL, Amazon S3, Amazon SQS (+ DLQ), React + Vite frontend, Node.js/Express backend, Docker Compose local simulation, and Terraform IaC.
+
+## Key Topics & Use Cases
+- AWS 3-tier VPC architecture (`10.0.0.0/16` across 2 Availability Zones: Public, Private App, and Private DB subnets)
+- Public Application Load Balancer forwarding HTTP traffic to private ECS containers on port `3000`
+- Private EC2 instances registered in an ECS Cluster with zero SSH port `22` exposure (managed via AWS SSM Session Manager)
+- Custom Security Groups enforcing tier-to-tier isolation (`sg-alb` -> `sg-app` -> `sg-rds`)
+- End-to-end application flow: User Signup -> Account Dashboard -> File Upload to S3 -> Asynchronous SQS Worker Processing -> Inline File Rendering in React UI
+
+## Repository Index
+- [Root README](./README.md): Architecture diagram, security group matrix, quick start, and FAQ
+- [Project-1 Overview](./Project-1/README.md): Local Docker Compose setup and repository layout
+- [Implementation Plan](./Project-1/docs/IMPLEMENTATION_PLAN.md): Six-phase AWS engineering plan
+- [AWS Setup Guide (English)](./Project-1/docs/AWS_SETUP_GUIDE.md): Terraform automated deployment and step-by-step AWS Console guide
+- [AWS Setup Guide (Hinglish)](./Project-1/docs/AWS_HINGLISH_GUIDE.md): Hinglish explanation of AWS services and deployment steps
+- [Terraform Infrastructure](./Project-1/terraform): Modular HCL for VPC, Security Groups, IAM, S3, SQS, RDS, ALB, and ECS
+- [Application & SQS Worker](./Project-1/app): Express API, SQS consumer worker, React + Vite UI, Dockerfile, and tests
+- [GitHub Actions CI](./.github/workflows/ci.yml): Automated React build, backend tests, Docker validation, and `terraform validate`
