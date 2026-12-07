@@ -1,0 +1,77 @@
+name: CI — Build, Test & Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  app-test-and-build:
+    name: React Build & Backend Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Project-1/app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: |
+            Project-1/app/package-lock.json
+            Project-1/app/client/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Install and build React client
+        run: |
+          npm --prefix client ci
+          npm run build:client
+
+      - name: Run API and SQS worker tests
+        run: npm test
+
+  docker-validate:
+    name: Docker & Compose Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose config
+        working-directory: Project-1
+        run: docker compose config --quiet
+
+      - name: Build multi-stage Docker image
+        working-directory: Project-1/app
+        run: docker build -t tier3-devops-app:ci .
+
+  terraform-validate:
+    name: Terraform Validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Project-1/terraform
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.0"
+
+      - name: Terraform Init (no backend)
+        run: terraform init -backend=false
+
+      - name: Terraform Validate
+        run: terraform validate
