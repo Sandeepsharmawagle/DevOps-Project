@@ -1,0 +1,12 @@
+node_modules/
+**/node_modules/
+.env
+**/.env
+terraform.tfvars
+**/terraform.tfvars
+.terraform/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,10 @@
+project_name       = "tier3-devops"
+aws_region         = "us-east-1"
+availability_zones = ["us-east-1a", "us-east-1b"]
+ec2_instance_type  = "t3.small"
+desired_ec2_count  = 2
+db_name            = "tier3app"
+db_username        = "appadmin"
+db_password        = "ReplaceWithStrongPassword123!"
+app_session_secret = "ReplaceWithLongRandomSecretKey32CharsMinimum!"
+image_tag          = "latest"

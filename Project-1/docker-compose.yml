@@ -1,0 +1,127 @@
+services:
+  # Tier 1: Public Subnet — Public Application Load Balancer simulation
+  alb:
+    image: nginx:1.27-alpine
+    container_name: tier3-alb
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - public_tier
+
+  # Tier 2: Private App Subnet — ECS Web/API Container (no host ports exposed)
+  app:
+    build:
+      context: ./app
+    container_name: tier3-ecs-app
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      SESSION_SECRET: local-dev-session-secret-change-in-prod
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: tier3app
+      DB_USER: appadmin
+      DB_PASSWORD: appadmin-local-password
+      DB_SSL: "false"
+      AWS_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      S3_BUCKET: tier3-devops-uploads-local
+      S3_FORCE_PATH_STYLE: "true"
+      SQS_QUEUE_NAME: tier3-uploads-queue
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      postgres:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+    networks:
+      - public_tier
+      - private_app_tier
+      - private_data_tier
+
+  # Tier 2: Private App Subnet — ECS SQS Worker Container
+  worker:
+    build:
+      context: ./app
+    container_name: tier3-ecs-worker
+    command: ["npm", "run", "worker"]
+    environment:
+      NODE_ENV: development
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: tier3app
+      DB_USER: appadmin
+      DB_PASSWORD: appadmin-local-password
+      DB_SSL: "false"
+      AWS_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      S3_BUCKET: tier3-devops-uploads-local
+      S3_FORCE_PATH_STYLE: "true"
+      SQS_QUEUE_NAME: tier3-uploads-queue
+    depends_on:
+      postgres:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+    networks:
+      - private_app_tier
+      - private_data_tier
+
+  # Tier 2/AWS Managed Services Simulation (S3 + SQS)
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: tier3-localstack
+    environment:
+      SERVICES: s3,sqs
+      AWS_DEFAULT_REGION: us-east-1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - private_app_tier
+
+  # Tier 3: Isolated Private DB Subnet — RDS PostgreSQL simulation
+  postgres:
+    image: postgres:16-alpine
+    container_name: tier3-rds-postgres
+    environment:
+      POSTGRES_DB: tier3app
+      POSTGRES_USER: appadmin
+      POSTGRES_PASSWORD: appadmin-local-password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appadmin -d tier3app"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - private_data_tier
+
+networks:
+  public_tier:
+    driver: bridge
+  private_app_tier:
+    driver: bridge
+    internal: true
+  private_data_tier:
+    driver: bridge
+    internal: true
+
+volumes:
+  pgdata:
